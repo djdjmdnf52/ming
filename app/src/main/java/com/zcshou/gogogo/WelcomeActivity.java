@@ -94,6 +94,8 @@ public class WelcomeActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        // 页面销毁时释放卡密闸门持有的回调，避免内存泄漏或误回调
+        com.zcshow.gogogo.license.LicenseGate.clear();
     }
 
     @Override

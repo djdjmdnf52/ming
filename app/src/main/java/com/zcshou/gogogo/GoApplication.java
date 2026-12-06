@@ -33,11 +33,15 @@ public class GoApplication extends Application {
         SDKInitializer.setAgreePrivacy(this, true);
         // 百度定位 7.5 开始，要求必须同意隐私政策，默认为false(官方说可以统一为以上接口，但实际测试并不行，定位还是需要单独设置)
         LocationClient.setAgreePrivacy(true);
-        //SDKInitializer.setApiKey(BuildConfig.MAPS_API_KEY);
+        // 没有 AK 地图和逆地理编码都会失效（白图、搜索无结果），这里必须设置
+        String mapAk = BuildConfig.MAPS_API_KEY;
+        if (mapAk != null && !mapAk.isEmpty() && !mapAk.startsWith("REPLACE_WITH")) {
+            SDKInitializer.setApiKey(mapAk);
+        }
         // 在使用 SDK 各组间之前初始化 context 信息，传入 ApplicationContext
         SDKInitializer.initialize(this);
 
-        //SDKInitializer.setCoordType(CoordType.BD09LL);
+        SDKInitializer.setCoordType(CoordType.BD09LL);
     }
 
     /**

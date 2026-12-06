@@ -17,6 +17,7 @@ public class LicenseActivity extends AppCompatActivity {
     private AppCompatButton btnActivate;
     private ProgressBar progress;
     private TextView tvStatus;
+    private boolean activated = false;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -35,14 +36,17 @@ public class LicenseActivity extends AppCompatActivity {
             public void afterTextChanged(Editable s) {
                 if (editing) return;
                 editing = true;
-                String raw = s.toString().toUpperCase().replaceAll("[^A-Z0-9]", "");
-                StringBuilder fmt = new StringBuilder();
-                for (int i = 0; i < Math.min(raw.length(), 16); i++) {
-                    if (i > 0 && i % 4 == 0) fmt.append('-');
-                    fmt.append(raw.charAt(i));
+                // 只做大写转换和非法字符过滤，不再强行按 4 位分组。
+                // 原来按 4 位重排会把 MONTH-XXXX-XXXX-XXXX 这类带前缀的卡密切碎，
+                // 导致发到服务端的 key 和用户输入的完全不是一个东西。
+                String raw = s.toString().toUpperCase()
+                        .replaceAll("[^A-Z0-9-]", "")
+                        .replaceAll("-{2,}", "-");
+                if (raw.length() > 32) raw = raw.substring(0, 32);
+                if (!raw.equals(s.toString())) {
+                    etCard.setText(raw);
+                    etCard.setSelection(raw.length());
                 }
-                etCard.setText(fmt.toString());
-                etCard.setSelection(fmt.length());
                 editing = false;
             }
         });
@@ -55,6 +59,7 @@ public class LicenseActivity extends AppCompatActivity {
                 try {
                     JSONObject p = LicenseManager.get(this).activate(key);
                     runOnUiThread(() -> {
+                        activated = true;
                         tvStatus.setTextColor(getResources().getColor(android.R.color.holo_green_dark));
                         tvStatus.setText("激活成功，正在进入");
                         tvStatus.setVisibility(View.VISIBLE);
@@ -71,6 +76,15 @@ public class LicenseActivity extends AppCompatActivity {
                 }
             }).start();
         });
+    }
+
+    @Override
+    public void onBackPressed() {
+        // 未激活就退出：必须通知宿主，否则 WelcomeActivity 没有 setContentView，会停在白屏
+        if (!activated) {
+            LicenseGate.dispatchDenied("用户取消激活");
+        }
+        super.onBackPressed();
     }
 
     private void setLoading(boolean l) {

@@ -918,8 +918,9 @@ public class MainActivity extends BaseActivity implements SensorEventListener {
     // 记录请求的位置信息
     private void recordCurrentLocation(double lng, double lat) {
         //参数坐标系：bd09
+        // 安全码（mcode）仅在百度控制台给 AK 配了"安全码校验"时才需要，留空即可
         final String safeCode = "";
-        final String ak = sharedPreferences.getString("setting_map_key", "");
+        final String ak = sharedPreferences.getString("setting_map_key", BuildConfig.MAPS_API_KEY);
         double[] latLng = MapUtils.bd2wgs(lng, lat);
         //bd09坐标的位置信息
         String mapApiUrl = "https://api.map.baidu.com/reverse_geocoding/v3/?ak=" + ak + "&output=json&coordtype=bd09ll" + "&location=" + lat + "," + lng + "&mcode=" + safeCode;
