@@ -27,21 +27,33 @@ public class GoApplication extends Application {
     public void onCreate() {
         super.onCreate();
 
-        // initXlog();
+        // 闪退兜底：先把堆栈落盘，再让系统走原来的崩溃流程
+        CrashHandler.install(this);
 
-        // 百度地图 7.5 开始，要求必须同意隐私政策，默认为false
-        SDKInitializer.setAgreePrivacy(this, true);
-        // 百度定位 7.5 开始，要求必须同意隐私政策，默认为false(官方说可以统一为以上接口，但实际测试并不行，定位还是需要单独设置)
-        LocationClient.setAgreePrivacy(true);
-        // 没有 AK 地图和逆地理编码都会失效（白图、搜索无结果），这里必须设置
-        String mapAk = BuildConfig.MAPS_API_KEY;
-        if (mapAk != null && !mapAk.isEmpty() && !mapAk.startsWith("REPLACE_WITH")) {
-            SDKInitializer.setApiKey(mapAk);
+        try {
+            initXlog();
+        } catch (Throwable ignored) {
+            // 日志组件起不来不影响主流程
         }
-        // 在使用 SDK 各组间之前初始化 context 信息，传入 ApplicationContext
-        SDKInitializer.initialize(this);
 
-        SDKInitializer.setCoordType(CoordType.BD09LL);
+        // 百度地图/定位初始化：没有 AK 也必须保证不拖垮启动流程。
+        // 之前这里注释掉 setApiKey 后仍然调用 initialize，SDK 内部鉴权失败会抛异常，
+        // 而 Application.onCreate 抛异常就是"一打开就闪退"的典型原因。
+        try {
+            SDKInitializer.setAgreePrivacy(this, true);
+            LocationClient.setAgreePrivacy(true);
+
+            String mapAk = BuildConfig.MAPS_API_KEY;
+            boolean hasKey = mapAk != null && !mapAk.isEmpty() && !mapAk.startsWith("REPLACE_WITH");
+            if (hasKey) {
+                SDKInitializer.setApiKey(mapAk);
+            }
+
+            SDKInitializer.initialize(this);
+            SDKInitializer.setCoordType(CoordType.BD09LL);
+        } catch (Throwable t) {
+            android.util.Log.e("GoApplication", "百度地图初始化失败，已跳过（地图/搜索将不可用）", t);
+        }
     }
 
     /**

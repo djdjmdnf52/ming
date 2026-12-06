@@ -47,19 +47,26 @@ public class WelcomeActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
 
         // 1. 先拦截：验证卡密！
-        com.zcshow.gogogo.license.LicenseGate.ensure(this, new com.zcshow.gogogo.license.LicenseGate.Callback() {
-            @Override
-            public void onAuthorized(org.json.JSONObject payload) {
-                // 2. 验证通过，执行原来的代码
-                initMyApp();
-            }
+        // 任何异常都不能让启动页停在白屏，兜底直接弹激活页
+        try {
+            com.zcshow.gogogo.license.LicenseGate.ensure(this, new com.zcshow.gogogo.license.LicenseGate.Callback() {
+                @Override
+                public void onAuthorized(org.json.JSONObject payload) {
+                    // 2. 验证通过，执行原来的代码
+                    initMyApp();
+                }
 
-            @Override
-            public void onDenied(String reason) {
-                // 3. 验证失败，直接退出
-                finish();
-            }
-        });
+                @Override
+                public void onDenied(String reason) {
+                    // 3. 验证失败，直接退出
+                    finish();
+                }
+            });
+        } catch (Throwable t) {
+            android.util.Log.e("WelcomeActivity", "卡密闸门启动失败，直接进入激活页", t);
+            startActivity(new Intent(WelcomeActivity.this,
+                    com.zcshow.gogogo.license.LicenseActivity.class));
+        }
     }
 
     // 4. 把你刚才删掉的原代码，全部粘贴到这个新方法里！

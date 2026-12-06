@@ -52,8 +52,16 @@ public class LicenseActivity extends AppCompatActivity {
         });
 
         btnActivate.setOnClickListener(v -> {
-            String key = etCard.getText().toString().trim();
-            if (key.isEmpty()) { showError("请输入卡密"); return; }
+            // 发送前去掉横杠/空格：服务端按"无横杠、纯大写"做 SHA-256 匹配
+            String key = LicenseManager.normalizeKey(etCard.getText().toString());
+            if (key.isEmpty()) {
+                showError("请输入卡密");
+                return;
+            }
+            if (key.length() < 8) {
+                showError("卡密长度不正确，请检查是否输错");
+                return;
+            }
             setLoading(true);
             new Thread(() -> {
                 try {
