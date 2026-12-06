@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:background="#F2F2F7"
+    android:orientation="vertical"
+    android:gravity="center_horizontal" android:padding="32dp">
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="80dp" android:text="软件激活" android:textColor="#1C1C1E"
+        android:textSize="26sp" android:textStyle="bold"/>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="8dp" android:text="请输入卡密以继续使用" android:textColor="#8E8E93" android:textSize="15sp"/>
+
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:layout_marginTop="40dp" android:background="#FFFFFF"
+        android:orientation="vertical" android:padding="20dp" android:elevation="4dp">
+
+        <EditText android:id="@+id/etCard" android:layout_width="match_parent" android:layout_height="52dp"
+            android:background="@drawable/bg_apple_input" android:hint="MONTH-XXXX-XXXX-XXXX"
+            android:paddingStart="16dp" android:paddingEnd="16dp" android:inputType="textCapCharacters"
+            android:singleLine="true" android:textColor="#1C1C1E" android:textSize="15sp"/>
+
+        <TextView android:id="@+id/tvStatus" android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:layout_marginTop="8dp" android:textSize="13sp" android:textColor="#FF3B30" android:visibility="gone"/>
+
+        <FrameLayout android:layout_width="match_parent" android:layout_height="52dp" android:layout_marginTop="20dp">
+            <androidx.appcompat.widget.AppCompatButton android:id="@+id/btnActivate"
+                android:layout_width="match_parent" android:layout_height="match_parent"
+                android:background="@drawable/bg_apple_btn" android:text="继续"
+                android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold"/>
+            <ProgressBar android:id="@+id/progress" android:layout_width="24dp" android:layout_height="24dp"
+                android:layout_gravity="center" android:indeterminateTint="#FFFFFF" android:visibility="gone"/>
+        </FrameLayout>
+    </LinearLayout>
+
+    <TextView android:layout_width="wrap_content" android:layout_height="wrap_content"
+        android:layout_marginTop="24dp" android:text="每日使用时间：06:00 - 22:00\n周卡仅限周一至周五使用"
+        android:textColor="#8E8E93" android:textSize="12sp" android:gravity="center"/>
+</LinearLayout>
